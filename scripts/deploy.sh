@@ -3,11 +3,13 @@ set -euo pipefail
 
 project_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 binary="$project_dir/target/aarch64-unknown-linux-gnu/debug/rust-sandbox"
-remote_host="shalex@192.168.3.94"
-destination="$remote_host:/home/shalex/rust-sandbox/rust-sandbox"
+remote_host="shalex@linux.local"
+remote_path="~/dev/rust-sandbox"
+destination="$remote_host:$remote_path/rust-sandbox"
+mode="${1:-}"
 
 # Run this mode once in a WSL terminal, where password prompts are available.
-if [[ "${1:-}" == "--setup-ssh" && $# -eq 1 ]]; then
+if [[ "$mode" == "--setup-ssh" && $# -eq 1 ]]; then
     key="$HOME/.ssh/id_ed25519"
     if [[ ! -e "$key" && ! -e "$key.pub" ]]; then
         mkdir -p -- "$HOME/.ssh"
@@ -27,8 +29,8 @@ if [[ "${1:-}" == "--setup-ssh" && $# -eq 1 ]]; then
         exit 1
     fi
     exit 0
-elif [[ $# -ne 0 ]]; then
-    printf 'Usage: %s [--setup-ssh]\n' "$0" >&2
+elif [[ $# -ne 0 && ( $# -ne 1 || "$mode" != "--run" ) ]]; then
+    printf 'Usage: %s [--setup-ssh | --run]\n' "$0" >&2
     exit 2
 fi
 
@@ -48,9 +50,16 @@ else
     exit 1
 fi
 
+if [[ "$mode" == "--run" ]]; then
+    printf 'Running on %s...\n' "$remote_host"
+    exec ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=10 "$remote_host" \
+        "cd -- $remote_path && chmod +x ./rust-sandbox && exec ./rust-sandbox"
+fi
+
 printf 'Starting gdbserver on %s:2345...\n' "$remote_host"
+# Substitute the path locally so the remote shell can expand its leading tilde.
 if ! ssh -F /dev/null -o BatchMode=yes -o ConnectTimeout=10 "$remote_host" \
-    'bash -s -- /home/shalex/rust-sandbox' <<'REMOTE'
+    "bash -s -- $remote_path" <<'REMOTE'
 set -euo pipefail
 cd -- "$1"
 command -v gdbserver >/dev/null || {
@@ -85,5 +94,5 @@ then
     printf 'Remote debugger startup failed. Check the log and whether port 2345 is already in use.\n' >&2
     exit 1
 fi
-printf 'Ready for RustRover. Target output: /home/shalex/rust-sandbox/gdbserver.log\n'
+printf 'Ready for RustRover. Target output: %s/gdbserver.log\n' "$remote_path"
 

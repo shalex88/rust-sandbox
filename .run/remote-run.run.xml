@@ -1,0 +1,14 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="remote-run" type="ShConfigurationType">
+    <option name="SCRIPT_PATH" value="C:\Windows\System32\wsl.exe" />
+    <option name="SCRIPT_OPTIONS" value="-d Ubuntu-26.04 -- bash /home/shalex/dev/projects/rust-sandbox/scripts/deploy.sh --run" />
+    <option name="SCRIPT_WORKING_DIRECTORY" value="C:\Windows" />
+    <option name="INTERPRETER_PATH" value="C:\Windows\System32\cmd.exe" />
+    <option name="INTERPRETER_OPTIONS" value="/d /c" />
+    <option name="EXECUTE_IN_TERMINAL" value="false" />
+    <option name="EXECUTE_SCRIPT_FILE" value="true" />
+    <method v="2">
+      <option name="RunConfigurationTask" enabled="true" run_configuration_name="cross-dev" run_configuration_type="CargoCommandRunConfiguration" run_configuration_target="RsBuildProfile:dev" />
+    </method>
+  </configuration>
+</component>
